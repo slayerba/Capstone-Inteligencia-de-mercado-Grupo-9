@@ -1,0 +1,80 @@
+name: PF-07 Docker Validation
+
+on:
+  push:
+    branches:
+      - ci/validacion-docker-final
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: enci-intel-app
+
+    env:
+      NEXT_PUBLIC_FIREBASE_API_KEY: AIzaSy000000000000000000000000000000000
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: demo.example.invalid
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: demo-enci-intel
+      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: demo-enci-intel.appspot.com
+      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "123456789000"
+      NEXT_PUBLIC_FIREBASE_APP_ID: "1:123456789000:web:1234567890abcdef"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Docker environment
+        run: |
+          docker version
+          docker compose version
+
+      - name: Build and start container
+        run: docker compose up -d --build
+
+      - name: Wait for application
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3000/login > /dev/null; then
+              echo "Application ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Validate container and HTTP routes
+        run: |
+          set -e
+
+          docker compose ps
+          docker compose exec -T enci-intel node --version
+          docker compose images
+
+          check_route() {
+            actual=$(curl -sS -o /dev/null -w "%{http_code}" "http://127.0.0.1:3000$1")
+            echo "$1 - HTTP $actual (expected $2)"
+            test "$actual" = "$2"
+          }
+
+          check_route / 307
+          check_route /login 200
+          check_route /dashboard 200
+          check_route /icon.svg 200
+          check_route /ejemplos/productos-batch.csv 200
+
+          echo "PF-07 Docker HTTP checks passed"
+
+      - name: Container logs
+        if: always()
+        run: docker compose logs --no-color
+
+      - name: Cleanup
+        if: always()
+        run: docker compose down --volumes
