@@ -1369,3 +1369,90 @@
     animation: none;
   }
 }
+/* Cierre visual: superficie, jerarquia y contexto de trabajo. */
+.dashboardShell { background: #f3f6f4 !important; color: #20352c; padding: 24px !important; }
+.dashboardContainer { max-width: 1600px !important; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; background: #fff; color: #183c30; border: 1px solid #d9e3dd; border-radius: 12px; box-shadow: none; margin: 0; }
+.brandLockup, .topbarActions { display: flex; align-items: center; gap: 12px; }
+.topbarActions { flex-wrap: wrap; justify-content: flex-end; }
+.brandMark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9px; background: #164b39; color: #fff; font-size: 15px; font-weight: 750; letter-spacing: -.04em; flex: none; }
+.topbar h1 { font-size: 22px; letter-spacing: -.6px; }
+.topbar p { color: #53685e !important; font-size: 12px; }
+.roleLabel { color: #365b4b; background: #eaf2ee; border-radius: 5px; padding: 7px 10px; font-size: 12px; font-weight: 650; }
+.workspace { grid-template-columns: 220px minmax(0,1fr); gap: 24px; }
+.sidebar { background: #17382e; border-radius: 12px; min-height: 450px; box-shadow: none; }
+.sidebarTitle, .sidebarInfo span { color: #b0c8bd; }
+.navButton { color: #dceae3; }
+.navButtonActive { background: #e9f4ed; color: #174d37; }
+.sidebarInfo strong { font-weight: 650; }
+.pageHeading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+.pageHeading h2 { font-size: clamp(23px,2.3vw,30px); letter-spacing: -.7px; margin: 4px 0 5px; line-height: 1.18; }
+.pageHeading p { color: #576b61; font-size: 14px; }
+.tenantSwitcher { display: grid; gap: 6px; min-width: min(100%,240px); }
+.tenantSwitcher label { font-size: 12px; font-weight: 650; color: #405b4e; }
+.tenantSwitcher select { padding: 10px 12px; border: 1px solid #b9cbc0; border-radius: 7px; color: #234537; background: #fff; width: 100%; min-width: 0; }
+.tenantPanel { padding: 20px; border: 1px solid #d9e3dd; border-radius: 12px; background: #fff; margin-bottom: 24px; }
+.tenantPanelHeading { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 15px; }
+.tenantPanelHeading h3, .scopeHeading h3 { font-size: 17px; color: #20392e; }
+.tenantPanelHeading p { font-size: 13px; color: #53685e; margin-top: 5px; line-height: 1.5; }
+.tenantGrid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: 12px; }
+.tenantCard { display: grid; text-align: left; gap: 6px; padding: 16px; border: 1px solid #d4dfd8; border-radius: 9px; color: #405b4e; background: #fff; font-size: 13px; cursor: pointer; overflow-wrap: anywhere; }
+.tenantCard:hover:not(:disabled) { border-color: #17775b; background: #f6faf7; }
+.tenantCardSelected { border: 2px solid #17634e; padding: 15px; background: #edf6f0; }
+.tenantCard strong { color: #173c2c; font-size: 16px; }
+.tenantId { font-size: 11px; color: #5a7165; }
+.tenantCardAction { border-top: 1px solid #cdded3; padding-top: 10px; margin-top: 4px; color: #17634e; font-weight: 700; }
+.scopeHeading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 12px; }
+.scopeHeading > span { font-size: 12px; color: #576b61; }
+.metricCard, .intelligenceCard, .sessionCard, .sectionCard { border-color: #dbe5de; border-radius: 12px !important; }
+.metricCard { padding: 18px; }
+.metricCard:first-child { border-top: 1px solid #dbe5de; }
+.metricLabel { color: #4e665a; font-size: 12px; }
+.metricValue { font-size: clamp(29px,3vw,38px); color: #183b2e; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+.metricSubtext { color: #596c62; font-size: 12px; line-height: 1.4; }
+.eyebrow { color: #216d55; }
+.coverageValue { color: #17634e; }
+.coverageBar { background: #17634e; }
+.coverageDetails > div { background: #f7faf8; border-color: #e2eae5; }
+.coverageDetails span, .monitoredInfo span, .sourceDate, .priceDate, .noPrice { color: #52665c; }
+.monitoredInfo strong { white-space: normal; overflow-wrap: anywhere; }
+.sectionHeader h2 { font-size: 21px; }
+.managementPanel { background: #fff; border-color: #cfded4; }
+.managementSummary { font-size: 14px; color: #1b5c43; background: #f1f7f3; }
+.managementPanel > form { border: 0 !important; background: #fff !important; }
+.managementPanel label { font-size: 13px; font-weight: 600; color: #334e41; }
+.managementPanel input, .managementPanel select { border-color: #c5d4ca !important; }
+.managementPanel button[type="submit"], .primaryButton { background: #17634e !important; border-color: #17634e !important; }
+.searchInput, .filterSelect { min-width: 0; border-color: #c9d7ce; }
+.tableWrap { border-color: #dbe5de; }
+.dataTable th { color: #425b4e; background: #eff5f1; font-size: 11px; }
+.dataTable td { color: #354d41; font-size: 13px; padding: 13px 12px; }
+.dataTable tbody tr:hover { background: #f4f8f5; }
+.nameCell { min-width: 150px; overflow-wrap: anywhere; }
+.priceCell { white-space: normal; min-width: 145px; }
+.priceValue { white-space: nowrap; color: #1a3e2f; font-size: 14px; }
+.sourceCell { min-width: 145px; overflow-wrap: anywhere; }
+.sourceName, .sourceDate, .pricePresentation, .priceSource, .priceDate, .sourceLink, .priceSourceLink { font-size: 12px; }
+.sourceLink, .priceSourceLink { text-decoration: underline; text-underline-offset: 2px; }
+.actions { flex-wrap: wrap; min-width: 100px; }
+.inlineEdit select { width: 100%; height: 38px; border: 1px solid #c9d7ce; border-radius: 7px; }
+.inlineEdit { grid-template-columns: repeat(3,minmax(100px,1fr)); }
+.inlineActions { flex-wrap: wrap; }
+.pagination { color: #52665c; }
+.importCard { max-width: none; }
+.importInfoGrid > div, .tenantTemplate > div, .optionalFields { background: #f7faf8; border-color: #dce6df; }
+.importInfoGrid span, .tenantTemplate span, .requiredFields > span, .optionalFields > span { color: #50675b; }
+.requiredFields code, .optionalFields code { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.filePicker { position: relative; max-width: none; min-height: 108px; border: 2px dashed #93b5a2; border-radius: 12px; color: #18563e; background: #eff7f1; gap: 12px; padding: 20px; font-size: 15px; text-align: center; }
+.filePicker:hover { background: #e5f2e9; border-color: #17634e; }
+.filePicker:focus-within { outline: 2px solid #17634e; outline-offset: 3px; }
+.filePicker input { display: block; position: absolute; width: 1px; height: 1px; opacity: 0; }
+.uploadIcon { font-size: 26px; line-height: 1; }
+.sessionCard h2 { font-size: 15px; margin-bottom: 8px; }
+.sessionCard p { font-size: 13px; overflow-wrap: anywhere; }
+.loadingScreen { background: #f3f6f4; }
+.loadingShell { max-width: 1600px; }
+@media (max-width: 1050px) { .workspace { gap: 16px; grid-template-columns: 190px minmax(0,1fr); } .inlineEdit { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 820px) { .dashboardShell { padding: 14px !important; } .workspace { grid-template-columns: minmax(0,1fr); } .sidebar { min-height: auto; } .pageHeading { align-items: flex-start; } .tenantSwitcher { min-width: 0; width: 220px; max-width: 100%; } }
+@media (max-width: 600px) { .topbarActions { justify-content: flex-start; } .pageHeading, .tenantPanelHeading { flex-direction: column; align-items: stretch; } .tenantSwitcher { width: 100%; } .sectionCard { padding: 16px !important; } .inlineEdit { grid-template-columns: 1fr; } .scopeHeading { align-items: flex-start; } .sessionCard { padding: 16px !important; } }
+@media (prefers-reduced-motion: reduce) { .dashboardShell *, .dashboardShell *::before, .dashboardShell *::after { transition: none !important; } }

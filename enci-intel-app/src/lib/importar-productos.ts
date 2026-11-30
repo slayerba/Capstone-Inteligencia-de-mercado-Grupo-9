@@ -11,6 +11,12 @@ export type ProductoImportado = {
   fuenteNombre: string | null;
   fuenteUrl: string | null;
   fechaConsulta: string | null;
+  moneda: string | null;
+  presentacionPrecio: string | null;
+  fuentePrecioNombre: string | null;
+  fuentePrecioUrl: string | null;
+  fechaPrecio: string | null;
+  precioTipo: string | null;
 };
 
 function tr(idioma: Idioma, es: string, en: string) {
@@ -59,6 +65,18 @@ function cabeceraCanonica(valor: unknown) {
     consultationdate: "fechaConsulta",
     retrievaldate: "fechaConsulta",
     retrievedat: "fechaConsulta",
+    moneda: "moneda",
+    currency: "moneda",
+    presentacionprecio: "presentacionPrecio",
+    pricepresentation: "presentacionPrecio",
+    fuenteprecionombre: "fuentePrecioNombre",
+    pricesourcename: "fuentePrecioNombre",
+    fuentepreciourl: "fuentePrecioUrl",
+    pricesourceurl: "fuentePrecioUrl",
+    fechaprecio: "fechaPrecio",
+    pricedate: "fechaPrecio",
+    preciotipo: "precioTipo",
+    pricetype: "precioTipo",
   };
 
   return aliases[clave] ?? clave;
@@ -146,7 +164,9 @@ function normalizarOrigen(
 function normalizarUrl(
   valor: unknown,
   numeroFila: number,
-  idioma: Idioma
+  idioma: Idioma,
+  campoEs = "fuenteUrl",
+  campoEn = "sourceUrl"
 ): string | null {
   const texto = String(valor ?? "").trim();
 
@@ -166,8 +186,8 @@ function normalizarUrl(
     throw new Error(
       tr(
         idioma,
-        `Fila ${numeroFila}: fuenteUrl no es una URL web válida.`,
-        `Row ${numeroFila}: sourceUrl is not a valid web URL.`
+        `Fila ${numeroFila}: ${campoEs} no es una URL web válida.`,
+        `Row ${numeroFila}: ${campoEn} is not a valid web URL.`
       )
     );
   }
@@ -176,7 +196,9 @@ function normalizarUrl(
 function normalizarFechaConsulta(
   valor: unknown,
   numeroFila: number,
-  idioma: Idioma
+  idioma: Idioma,
+  campoEs = "fechaConsulta",
+  campoEn = "consultationDate"
 ): string | null {
   // Excel entrega las celdas con formato fecha como objetos Date.
   if (valor instanceof Date && !Number.isNaN(valor.getTime())) {
@@ -193,8 +215,8 @@ function normalizarFechaConsulta(
     throw new Error(
       tr(
         idioma,
-        `Fila ${numeroFila}: fechaConsulta debe usar formato YYYY-MM-DD.`,
-        `Row ${numeroFila}: consultationDate must use YYYY-MM-DD format.`
+        `Fila ${numeroFila}: ${campoEs} debe usar formato YYYY-MM-DD.`,
+        `Row ${numeroFila}: ${campoEn} must use YYYY-MM-DD format.`
       )
     );
   }
@@ -208,8 +230,8 @@ function normalizarFechaConsulta(
     throw new Error(
       tr(
         idioma,
-        `Fila ${numeroFila}: fechaConsulta no es una fecha válida.`,
-        `Row ${numeroFila}: consultationDate is not a valid date.`
+        `Fila ${numeroFila}: ${campoEs} no es una fecha válida.`,
+        `Row ${numeroFila}: ${campoEn} is not a valid date.`
       )
     );
   }
@@ -331,6 +353,23 @@ function normalizarFila(
     );
   }
 
+  const moneda = String(normalizado.moneda ?? "").trim().toUpperCase() || null;
+  const presentacionPrecio = String(normalizado.presentacionPrecio ?? "").trim() || null;
+  const fuentePrecioNombre = String(normalizado.fuentePrecioNombre ?? "").trim() || null;
+  const fuentePrecioUrl = normalizarUrl(normalizado.fuentePrecioUrl, numeroFila, idioma, "fuentePrecioUrl", "priceSourceUrl");
+  const fechaPrecio = normalizarFechaConsulta(normalizado.fechaPrecio, numeroFila, idioma, "fechaPrecio", "priceDate");
+  const precioTipo = String(normalizado.precioTipo ?? "").trim() || null;
+
+  if (moneda && !/^[A-Z]{3}$/.test(moneda)) {
+    throw new Error(tr(idioma, `Fila ${numeroFila}: moneda debe tener tres letras (por ejemplo CLP).`, `Row ${numeroFila}: currency must have three letters (e.g. CLP).`));
+  }
+  if (precio === null && (moneda || presentacionPrecio || fuentePrecioNombre || fuentePrecioUrl || fechaPrecio || precioTipo)) {
+    throw new Error(tr(idioma, `Fila ${numeroFila}: hay datos comerciales sin precio.`, `Row ${numeroFila}: price metadata is present without a price.`));
+  }
+  if (precioTipo === "precio_publicado_web" && (!moneda || !presentacionPrecio || !fuentePrecioNombre || !fuentePrecioUrl || !fechaPrecio)) {
+    throw new Error(tr(idioma, `Fila ${numeroFila}: un precio publicado en web requiere moneda, presentación, fuente comercial, URL y fecha.`, `Row ${numeroFila}: a published web price requires currency, presentation, commercial source, URL and date.`));
+  }
+
   return {
     nombre,
     categoria,
@@ -341,6 +380,12 @@ function normalizarFila(
     fuenteNombre,
     fuenteUrl,
     fechaConsulta,
+    moneda,
+    presentacionPrecio,
+    fuentePrecioNombre,
+    fuentePrecioUrl,
+    fechaPrecio,
+    precioTipo,
   };
 }
 

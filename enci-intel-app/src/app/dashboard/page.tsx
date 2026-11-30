@@ -329,9 +329,13 @@ export default function DashboardPage() {
             setProductos(datos.productos);
           }
         } else {
-          const datos = await obtenerDatosEmpresa(
-            datosPerfil.empresaId as string
-          );
+          const empresaId = datosPerfil.empresaId as string;
+          // Solo consulta el documento del tenant asignado al perfil.
+          const empresaSnap = await getDoc(doc(db, "empresas", empresaId)).catch(() => null);
+          if (empresaSnap?.exists()) {
+            setEmpresas([{ id: empresaId, nombre: empresaSnap.data().nombre ?? empresaId, estado: empresaSnap.data().estado }]);
+          }
+          const datos = await obtenerDatosEmpresa(empresaId);
           setCompetidores(datos.competidores);
           setProductos(datos.productos);
         }
@@ -367,7 +371,27 @@ export default function DashboardPage() {
   }, [competidores, competidorPlantillaId]);
 
   async function cambiarEmpresa(empresaId: string) {
+    if (!esSuperadmin || cargandoDatos || guardandoCompetidor || guardandoProducto || importandoCsv || accionCompetidorId || accionProductoId || empresaId === empresaSeleccionada) return;
     setEmpresaSeleccionada(empresaId);
+    setCompetidores([]);
+    setProductos([]);
+    setNombreCompetidor("");
+    setTipoCompetidor("empresa");
+    setOrigenCompetidor("manual");
+    setFuenteNombreCompetidor("");
+    setFuenteUrlCompetidor("");
+    setFechaConsultaCompetidor("");
+    setMensajeCompetidor("");
+    setNombreProducto("");
+    setCategoriaProducto("");
+    setPrecioProducto("");
+    setCompetidorPlantillaId("");
+    setBusquedaCompetidor("");
+    setBusquedaProducto("");
+    setFiltroEstadoCompetidor("todos");
+    setFiltroEstadoProducto("todos");
+    setPaginaCompetidores(1);
+    setPaginaProductos(1);
     setCompetidorProducto("");
     setMensajeProducto("");
     setMensajeCsv("");
@@ -1468,6 +1492,12 @@ export default function DashboardPage() {
           fuenteNombre: fila.fuenteNombre,
           fuenteUrl: fila.fuenteUrl,
           fechaConsulta: fila.fechaConsulta,
+          moneda: fila.moneda,
+          presentacionPrecio: fila.presentacionPrecio,
+          fuentePrecioNombre: fila.fuentePrecioNombre,
+          fuentePrecioUrl: fila.fuentePrecioUrl,
+          fechaPrecio: fila.fechaPrecio,
+          precioTipo: fila.precioTipo,
 
           creado_en: serverTimestamp(),
         });
@@ -1664,60 +1694,35 @@ export default function DashboardPage() {
   const tarjeta = {
     background: "#fff",
     padding: "24px",
-    borderRadius: "14px",
-    marginBottom: "24px",
+    borderRadius: "12px",
+    marginBottom: "20px",
   };
+  const empresaActualId = empresaDestinoActual();
+  const empresaActualNombre = empresas.find((empresa) => empresa.id === empresaActualId)?.nombre ?? empresaActualId;
+  const operacionEnCurso = Boolean(cargandoDatos || guardandoCompetidor || guardandoProducto || importandoCsv || accionCompetidorId || accionProductoId);
+  const titulos = {
+    resumen: t("Resumen de mercado", "Market overview"),
+    competidores: t("Competidores", "Competitors"),
+    productos: t("Catálogo de productos", "Product catalog"),
+    importacion: t("Importación de productos", "Product import"),
+  };
+  const rolVisible = perfil?.rol === "superadmin" ? "Superadmin" : perfil?.rol === "admin" ? t("Administrador", "Administrator") : perfil?.rol === "gerencia" ? t("Gerencia", "Management") : perfil?.rol === "comercial" ? t("Comercial", "Sales") : perfil?.rol;
 
   return (
-    <main
-      className={styles.dashboardShell}
-      style={{
-        minHeight: "100vh",
-        background: "#f5f6f8",
-        padding: "40px",
-        fontFamily: "Arial, sans-serif",
-      }}
-    >
-      <div
-        className={styles.dashboardContainer}
-        style={{ maxWidth: "1100px", margin: "0 auto" }}
-      >
-        <header
-          className={styles.topbar}
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: "32px",
-          }}
-        >
-          <div>
-            <h1 style={{ margin: 0 }}>Enci-Intel</h1>
-            <p style={{ color: "#666" }}>
-              {t(
-                "Plataforma de inteligencia de mercado",
-                "Market intelligence platform"
-              )}
-            </p>
+    <main className={styles.dashboardShell}>
+      <div className={styles.dashboardContainer}>
+        <header className={styles.topbar}>
+          <div className={styles.brandLockup}>
+            <span className={styles.brandMark} aria-hidden="true">EI</span>
+            <div>
+              <h1>Enci-Intel</h1>
+              <p>{t("Inteligencia de mercado", "Market intelligence")}</p>
+            </div>
           </div>
-
-          <div
-            style={{
-              display: "flex",
-              gap: "12px",
-              alignItems: "center",
-            }}
-          >
-            <SelectorIdioma
-              idioma={idioma}
-              onChange={cambiarIdioma}
-            />
-
-            <button
-              type="button"
-              onClick={cerrarSesion}
-              className={styles.logoutButton}
-            >
+          <div className={styles.topbarActions}>
+            <span className={styles.roleLabel}>{rolVisible}</span>
+            <SelectorIdioma idioma={idioma} onChange={cambiarIdioma} />
+            <button type="button" onClick={cerrarSesion} className={styles.logoutButton}>
               {t("Cerrar sesión", "Sign out")}
             </button>
           </div>
@@ -1740,6 +1745,7 @@ export default function DashboardPage() {
                   ? styles.navButtonActive
                   : styles.navButton
               }
+              aria-current={seccionActiva === "resumen" ? "page" : undefined}
               onClick={() => setSeccionActiva("resumen")}
             >
               {t("Resumen", "Overview")}
@@ -1752,6 +1758,7 @@ export default function DashboardPage() {
                   ? styles.navButtonActive
                   : styles.navButton
               }
+              aria-current={seccionActiva === "competidores" ? "page" : undefined}
               onClick={() => setSeccionActiva("competidores")}
             >
               {t("Competidores", "Competitors")}
@@ -1767,6 +1774,7 @@ export default function DashboardPage() {
                   ? styles.navButtonActive
                   : styles.navButton
               }
+              aria-current={seccionActiva === "productos" ? "page" : undefined}
               onClick={() => setSeccionActiva("productos")}
             >
               {t("Productos", "Products")}
@@ -1783,7 +1791,8 @@ export default function DashboardPage() {
                     ? styles.navButtonActive
                     : styles.navButton
                 }
-                onClick={() => setSeccionActiva("importacion")}
+                aria-current={seccionActiva === "importacion" ? "page" : undefined}
+              onClick={() => setSeccionActiva("importacion")}
               >
                 {t("Importación", "Import")}
               </button>
@@ -1792,22 +1801,58 @@ export default function DashboardPage() {
             <div className={styles.sidebarInfo}>
               <span>{t("Empresa actual", "Current company")}</span>
               <strong>
-                {esSuperadmin
-                  ? empresaSeleccionada ||
-                    t("Sin seleccionar", "Not selected")
-                  : perfil?.empresaId}
+                {empresaActualNombre || t("Sin seleccionar", "Not selected")}
               </strong>
 
               <span>{t("Rol", "Role")}</span>
-              <strong>{perfil?.rol}</strong>
+              <strong>{rolVisible}</strong>
             </div>
           </aside>
 
           <div className={styles.contentArea}>
+            <div className={styles.pageHeading}>
+              <div>
+                <span className={styles.eyebrow}>{esSuperadmin ? t("Administración de plataforma", "Platform administration") : t("Espacio de trabajo", "Workspace")}</span>
+                <h2>{titulos[seccionActiva]}</h2>
+                <p>{empresaActualNombre || t("Sin empresa seleccionada", "No company selected")}</p>
+              </div>
+              {esSuperadmin && (
+                <div className={styles.tenantSwitcher}>
+                  <label htmlFor="empresa">{t("Empresa en consulta", "Company in view")}</label>
+                  <select id="empresa" value={empresaSeleccionada} disabled={operacionEnCurso || empresas.length === 0} onChange={(e) => void cambiarEmpresa(e.target.value)}>
+                    {empresas.length === 0 && <option value="">{t("Sin empresas", "No companies")}</option>}
+                    {empresas.map((empresa) => <option key={empresa.id} value={empresa.id}>{empresa.nombre}</option>)}
+                  </select>
+                </div>
+              )}
+            </div>
+            {esSuperadmin && seccionActiva === "resumen" && (
+              <section className={styles.tenantPanel} aria-label={t("Empresas de la plataforma", "Platform companies")}>
+                <div className={styles.tenantPanelHeading}>
+                  <div>
+                    <h3>{t("Empresas de la plataforma", "Platform companies")}</h3>
+                    <p>{t("Selecciona una empresa para consultar sus indicadores y registros.", "Select a company to view its metrics and records.")}</p>
+                  </div>
+                  <span className={styles.sectionCount}>{empresas.length} {t("empresas", "companies")}</span>
+                </div>
+                <div className={styles.tenantGrid}>
+                  {empresas.map((empresa) => (
+                    <button key={empresa.id} type="button" aria-pressed={empresaSeleccionada === empresa.id} disabled={operacionEnCurso} onClick={() => void cambiarEmpresa(empresa.id)} className={`${styles.tenantCard} ${empresaSeleccionada === empresa.id ? styles.tenantCardSelected : ""}`}>
+                      <strong>{empresa.nombre}</strong>
+                      <span className={styles.tenantId}>{empresa.id}</span>
+                      <span>{empresa.estado === "activo" ? t("Activa", "Active") : empresa.estado === "inactivo" ? t("Inactiva", "Inactive") : t("Estado sin definir", "Status undefined")}</span>
+                      <span className={styles.tenantCardAction}>{empresaSeleccionada === empresa.id ? t("En consulta", "In view") : t("Consultar empresa →", "View company →")}</span>
+                    </button>
+                  ))}
+                  {empresas.length === 0 && <p className={styles.emptyState}>{t("No hay empresas registradas.", "No companies registered.")}</p>}
+                </div>
+              </section>
+            )}
 
             {error && (
               <section
                 className={styles.errorCard}
+                role="alert"
                 style={{
                   ...tarjeta,
                   background: "#fff3f3",
@@ -1817,9 +1862,15 @@ export default function DashboardPage() {
               </section>
             )}
 
+            {cargandoDatos ? <TableSkeleton /> : (
+            <div key={empresaActualId} aria-busy={cargandoDatos}>
             {seccionActiva === "resumen" && (
               <>
 
+        <div className={styles.scopeHeading}>
+          <h3>{t("Indicadores de la empresa", "Company metrics")}</h3>
+          <span>{empresaActualNombre}</span>
+        </div>
         <section className={styles.metricsGrid}>
           <article className={styles.metricCard}>
             <div className={styles.metricLabel}>
@@ -1840,7 +1891,7 @@ export default function DashboardPage() {
 
           <article className={styles.metricCard}>
             <div className={styles.metricLabel}>
-              {t("Productos detectados", "Detected products")}
+              {t("Productos registrados", "Registered products")}
             </div>
 
             <div className={styles.metricValue}>
@@ -1866,8 +1917,8 @@ export default function DashboardPage() {
 
             <div className={styles.metricSubtext}>
               {t(
-                "Fuentes oficiales identificadas",
-                "Official sources identified"
+                "Fuentes declaradas en los registros",
+                "Sources declared in records"
               )}
             </div>
           </article>
@@ -2070,71 +2121,10 @@ export default function DashboardPage() {
           <p><strong>{t("Usuario", "User")}:</strong> {usuario?.email}</p>
           <p>
             <strong>{t("Empresa", "Company")}:</strong>{" "}
-            {esSuperadmin ? t("Todas (superadmin)", "All (superadmin)") : perfil?.empresaId}
+            {empresaActualNombre}
           </p>
           <p><strong>{t("Rol", "Role")}:</strong> {perfil?.rol}</p>
         </section>
-
-        {esSuperadmin && (
-          <section style={tarjeta}>
-            <h2>{t("Empresas de la plataforma", "Platform companies")}</h2>
-
-            {empresas.length === 0 ? (
-              <p>{t(
-                "No hay empresas registradas.",
-                "No companies are registered."
-              )}</p>
-            ) : (
-              <>
-                {empresas.map((empresa) => (
-                  <div
-                    key={empresa.id}
-                    style={{
-                      borderTop: "1px solid #eee",
-                      padding: "14px 0",
-                    }}
-                  >
-                    <strong>{empresa.nombre}</strong>
-                    <div>ID: {empresa.id}</div>
-                    <div>Estado: {empresa.estado ?? "Sin definir"}</div>
-                  </div>
-                ))}
-
-                <label
-                  htmlFor="empresa"
-                  style={{
-                    display: "block",
-                    marginTop: "16px",
-                    marginBottom: "6px",
-                  }}
-                >
-                  {t(
-                    "Ver competidores y productos de:",
-                    "View competitors and products for:"
-                  )}
-                </label>
-                <select
-                  id="empresa"
-                  value={empresaSeleccionada}
-                  onChange={(e) => cambiarEmpresa(e.target.value)}
-                  disabled={cargandoDatos}
-                  style={{
-                    padding: "10px",
-                    borderRadius: "8px",
-                    border: "1px solid #ccc",
-                    minWidth: "240px",
-                  }}
-                >
-                  {empresas.map((empresa) => (
-                    <option key={empresa.id} value={empresa.id}>
-                      {empresa.nombre}
-                    </option>
-                  ))}
-                </select>
-              </>
-            )}
-          </section>
-        )}
 
               </>
             )}
@@ -2151,9 +2141,7 @@ export default function DashboardPage() {
               </span>
               <h2>
                     {t("Competidores", "Competitors")}
-                {esSuperadmin && empresaSeleccionada
-                  ? ` de ${empresaSeleccionada}`
-                  : ""}
+                {esSuperadmin && empresaActualNombre ? ` · ${empresaActualNombre}` : ""}
               </h2>
             </div>
 
@@ -2166,7 +2154,7 @@ export default function DashboardPage() {
           {puedeGestionarCompetidores && (
             <details className={styles.managementPanel}>
               <summary className={styles.managementSummary}>
-                {t("+ Nuevo competidor", "+ New competitor")}
+                {t("Nuevo competidor", "New competitor")}
               </summary>
 
             <form
@@ -2186,7 +2174,7 @@ export default function DashboardPage() {
               <p style={{ color: "#666" }}>
                 {t("Empresa destino", "Target company")}:{" "}
                 <strong>
-                  {esSuperadmin ? empresaSeleccionada : perfil?.empresaId}
+                  {empresaActualNombre}
                 </strong>
               </p>
 
@@ -2406,7 +2394,7 @@ export default function DashboardPage() {
               </button>
 
               {mensajeCompetidor && (
-                <p style={{ marginBottom: 0, color: "#176b35" }}>
+                <p role="status" style={{ marginBottom: 0, color: "#176b35" }}>
                   {mensajeCompetidor}
                 </p>
               )}
@@ -2417,6 +2405,7 @@ export default function DashboardPage() {
           <div className={styles.toolbar}>
             <input
               className={styles.searchInput}
+              aria-label={t("Buscar competidor", "Search competitor")}
               value={busquedaCompetidor}
               onChange={(e) => {
                 setBusquedaCompetidor(e.target.value);
@@ -2430,6 +2419,7 @@ export default function DashboardPage() {
 
             <select
               className={styles.filterSelect}
+              aria-label={t("Estado de competidores", "Competitor status")}
               value={filtroEstadoCompetidor}
               onChange={(e) => {
                 setFiltroEstadoCompetidor(e.target.value);
@@ -2783,7 +2773,7 @@ export default function DashboardPage() {
           {puedeGestionarProductos && (
             <details className={styles.managementPanel}>
               <summary className={styles.managementSummary}>
-                {t("+ Nuevo producto", "+ New product")}
+                {t("Nuevo producto", "New product")}
               </summary>
 
             <form
@@ -2803,7 +2793,7 @@ export default function DashboardPage() {
               <p style={{ color: "#666" }}>
                 {t("Empresa destino", "Target company")}:{" "}
                 <strong>
-                  {esSuperadmin ? empresaSeleccionada : perfil?.empresaId}
+                  {empresaActualNombre}
                 </strong>
               </p>
 
@@ -2948,7 +2938,7 @@ export default function DashboardPage() {
               </button>
 
               {mensajeProducto && (
-                <p style={{ marginBottom: 0, color: "#176b35" }}>
+                <p role="status" style={{ marginBottom: 0, color: "#176b35" }}>
                   {mensajeProducto}
                 </p>
               )}
@@ -2959,6 +2949,7 @@ export default function DashboardPage() {
           <div className={styles.toolbar}>
             <input
               className={styles.searchInput}
+              aria-label={t("Buscar producto", "Search product")}
               value={busquedaProducto}
               onChange={(e) => {
                 setBusquedaProducto(e.target.value);
@@ -2972,6 +2963,7 @@ export default function DashboardPage() {
 
             <select
               className={styles.filterSelect}
+              aria-label={t("Estado de productos", "Product status")}
               value={filtroEstadoProducto}
               onChange={(e) => {
                 setFiltroEstadoProducto(e.target.value);
@@ -3415,9 +3407,7 @@ export default function DashboardPage() {
                           )}
                         </span>
                         <strong>
-                          {esSuperadmin
-                            ? empresaSeleccionada
-                            : perfil?.empresaId}
+                          {empresaActualNombre}
                         </strong>
                       </div>
                     </div>
@@ -3447,8 +3437,8 @@ export default function DashboardPage() {
 
                       <code>
                         {idioma === "es"
-                          ? "origen, fuenteNombre, fuenteUrl, fechaConsulta"
-                          : "origin, sourceName, sourceUrl, consultationDate"}
+                          ? "origen, fuenteNombre, fuenteUrl, fechaConsulta, moneda, presentacionPrecio, fuentePrecioNombre, fuentePrecioUrl, fechaPrecio, precioTipo"
+                          : "origin, sourceName, sourceUrl, consultationDate, currency, pricePresentation, priceSourceName, priceSourceUrl, priceDate, priceType"}
                       </code>
 
                       <p>
@@ -3560,6 +3550,7 @@ export default function DashboardPage() {
                             importandoCsv ? styles.filePickerDisabled : ""
                           }`}
                         >
+                          <span className={styles.uploadIcon} aria-hidden="true">↑</span>
                           <span>
                             {importandoCsv
                               ? t(
@@ -3574,6 +3565,7 @@ export default function DashboardPage() {
 
                           <input
                             type="file"
+                            aria-label={t("Seleccionar archivo de productos", "Select product file")}
                             accept=".csv,.xlsx,.json,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                             onChange={importarProductosArchivo}
                             disabled={importandoCsv}
@@ -3583,7 +3575,7 @@ export default function DashboardPage() {
                     )}
 
                     {mensajeCsv && (
-                      <div className={styles.successMessage}>
+                      <div className={styles.successMessage} role="status" aria-live="polite">
                         {mensajeCsv}
                       </div>
                     )}
@@ -3591,6 +3583,8 @@ export default function DashboardPage() {
                 </section>
               )}
 
+            </div>
+            )}
           </div>
         </div>
       </div>
