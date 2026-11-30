@@ -30,5 +30,12 @@
     "exceljs": "^4.4.0",
     "typescript": "^5",
     "vitest": "^3.2.7"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "8.5.33"
+    },
+    "@grpc/grpc-js": "1.13.6",
+    "re2js": "2.10.0"
   }
 }
