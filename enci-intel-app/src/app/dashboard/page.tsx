@@ -1492,6 +1492,12 @@ export default function DashboardPage() {
           fuenteNombre: fila.fuenteNombre,
           fuenteUrl: fila.fuenteUrl,
           fechaConsulta: fila.fechaConsulta,
+          moneda: fila.moneda,
+          presentacionPrecio: fila.presentacionPrecio,
+          fuentePrecioNombre: fila.fuentePrecioNombre,
+          fuentePrecioUrl: fila.fuentePrecioUrl,
+          fechaPrecio: fila.fechaPrecio,
+          precioTipo: fila.precioTipo,
 
           creado_en: serverTimestamp(),
         });
@@ -3431,8 +3437,8 @@ export default function DashboardPage() {
 
                       <code>
                         {idioma === "es"
-                          ? "origen, fuenteNombre, fuenteUrl, fechaConsulta"
-                          : "origin, sourceName, sourceUrl, consultationDate"}
+                          ? "origen, fuenteNombre, fuenteUrl, fechaConsulta, moneda, presentacionPrecio, fuentePrecioNombre, fuentePrecioUrl, fechaPrecio, precioTipo"
+                          : "origin, sourceName, sourceUrl, consultationDate, currency, pricePresentation, priceSourceName, priceSourceUrl, priceDate, priceType"}
                       </code>
 
                       <p>
