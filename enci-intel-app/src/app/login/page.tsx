@@ -137,8 +137,8 @@ export default function LoginPage() {
             <p className={styles.lead}>
               {tr(
                 idioma,
-                "Infraestructura multitenant para organizar competidores, productos, precios y fuentes en un solo lugar.",
-                "Multitenant infrastructure to organize competitors, products, prices and sources in one place."
+                "Competidores, productos y fuentes de mercado, en un solo espacio de trabajo.",
+                "Competitors, products and market sources in one workspace."
               )}
             </p>
           </div>
@@ -212,8 +212,8 @@ export default function LoginPage() {
           <p className={styles.securityNote}>
             {tr(
               idioma,
-              "El acceso se valida con Firebase Authentication y reglas de seguridad de Firestore.",
-              "Access is validated with Firebase Authentication and Firestore Security Rules."
+              "Acceso reservado a usuarios autorizados.",
+              "Access reserved for authorized users."
             )}
           </p>
         </div>

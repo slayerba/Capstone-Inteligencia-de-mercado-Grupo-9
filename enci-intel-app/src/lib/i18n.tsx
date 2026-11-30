@@ -55,12 +55,12 @@ export function SelectorIdioma({
         : "1px solid #ccc",
     background:
       idioma === codigo
-        ? "#111"
+        ? "#17634e"
         : "#fff",
     color:
       idioma === codigo
         ? "#fff"
-        : "#111",
+        : "#253d34",
     cursor: "pointer",
     fontWeight: 600,
   });
@@ -80,6 +80,7 @@ export function SelectorIdioma({
     >
       <button
         type="button"
+        aria-pressed={idioma === "es"}
         onClick={() => onChange("es")}
         style={boton("es")}
       >
@@ -88,6 +89,7 @@ export function SelectorIdioma({
 
       <button
         type="button"
+        aria-pressed={idioma === "en"}
         onClick={() => onChange("en")}
         style={boton("en")}
       >
