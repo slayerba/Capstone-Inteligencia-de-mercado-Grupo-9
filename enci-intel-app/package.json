@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "firebase": "^12.19.0",
-    "next": "15.5.25",
+    "next": "15.5.29",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "read-excel-file": "^9.3.12"
@@ -26,7 +26,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "15.5.25",
+    "eslint-config-next": "15.5.29",
     "exceljs": "^4.4.0",
     "typescript": "^5",
     "vitest": "^3.2.7"
