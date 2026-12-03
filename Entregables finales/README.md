@@ -17,7 +17,8 @@
 
 - Bitacora_Enci-Intel_FINAL_03-12-2026.docx
 - Informe_EnciIntel_Grupo9.docx
-- Presentacion de defensa (por incorporar).
+- Presentacion_Final_EnciIntel_Grupo9.pptx
+- Video_Demostracion_EnciIntel_Grupo9.mp4
 
 ## Estado tecnico
 
@@ -36,3 +37,4 @@ Commit: 391ad179d4225f8f0fc9073077176b9923607d0f
 https://capstone-inteligencia-de-mercado-gr.vercel.app
 
 Esta carpeta consolida los entregables academicos del Grupo 9.
+
